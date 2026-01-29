@@ -1,0 +1,64 @@
+---
+- hosts: all
+  become: true
+  tasks:
+
+  - name: install python3
+    ansible.builtin.apt:
+      name: python3
+      state: latest
+      update_cache: yes
+  
+  - name: verify python3 installation
+    ansible.builtin.command: python3 --version
+    register: python_version
+    
+  - name: install pip3
+    ansible.builtin.apt:
+      name: python3-pip
+      state: latest
+      update_cache: yes
+  
+  - name: verify pip3 installation
+    ansible.builtin.command: pip3 --version
+    register: pip_version
+
+  - name: make python3 default
+    ansible.builtin.command: update-alternatives --install /usr/bin/python python /usr/bin/python3 1
+    args:
+      creates: /usr/bin/python
+
+  - name: make pip3 default
+    ansible.builtin.command: update-alternatives --install /usr/bin/pip pip /usr/bin/pip3 1
+    args:
+      creates: /usr/bin/pip
+
+  - name: install Java open-jdk
+    ansible.builtin.apt:
+      name: openjdk-17-jdk
+      state: latest
+      update_cache: yes
+
+  - name: verify java installation
+    ansible.builtin.command: java --version
+    register: java_version
+
+  - name: Install MariaDB
+    ansible.builtin.package:
+      name:
+        - mariadb-server
+        - mariadb-client
+      state: latest
+      update_cache: yes
+
+  - name: Ensure MariaDB is started and enabled
+    ansible.builtin.service:
+      name: mariadb
+      state: started
+      enabled: true
+
+  - name: verify mariadb installation
+    ansible.builtin.command: mysql --version
+    register: mariadb_version
+
+  
